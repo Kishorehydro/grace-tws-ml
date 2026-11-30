@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite it as below. For the global reconstruction method, please also cite the Journal of Geodesy paper listed under references."
+title: "grace-tws-ml: Reconstructing GRACE terrestrial water storage with machine learning"
+authors:
+  - family-names: Garai
+    given-names: Nabakishor
+    affiliation: "Indian Institute of Technology Roorkee"
+repository-code: "https://github.com/Kishorehydro/grace-tws-ml"
+license: MIT
+date-released: 2026-11-29
+keywords:
+  - GRACE
+  - terrestrial water storage
+  - machine learning
+  - LSTM
+  - Transformer
+  - hydrology
+references:
+  - type: article
+    title: "Improved grid-based semi-centennial reconstruction and diagnostic assessment of global water storage leveraging ensemble machine learning"
+    authors:
+      - family-names: Anjaneyulu
+        given-names: Roniki
+      - family-names: Garai
+        given-names: Nabakishor
+      - family-names: Abhishek
+      - family-names: Zhao
+        given-names: W.
+    journal: "Journal of Geodesy"
+    year: 2026
+    doi: "10.1007/s00190-026-02098-x"
