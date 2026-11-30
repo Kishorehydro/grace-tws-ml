@@ -82,3 +82,9 @@ scripts/run_experiment.py  end-to-end training, evaluation and figures
 ## Related
 
 - [TWS100](https://github.com/Kishorehydro/TWS100): a MATLAB GUI for century-scale TWS reconstruction, comparison and SHAP sensitivity analysis.
+
+## Citation
+
+If you use this code, please cite it with the metadata in [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository" button). The global ensemble reconstruction that motivated this work is described in:
+
+Anjaneyulu, R., Garai, N., Abhishek, Zhao, W. (2026). Improved grid-based semi-centennial reconstruction and diagnostic assessment of global water storage leveraging ensemble machine learning. *Journal of Geodesy*. https://doi.org/10.1007/s00190-026-02098-x
