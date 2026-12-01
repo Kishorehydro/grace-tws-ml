@@ -1,5 +1,7 @@
 # Reconstructing GRACE water storage with machine learning (Godavari basin)
 
+[![tests](https://github.com/Kishorehydro/grace-tws-ml/actions/workflows/tests.yml/badge.svg)](https://github.com/Kishorehydro/grace-tws-ml/actions/workflows/tests.yml)
+
 The GRACE and GRACE-FO satellites have measured terrestrial water storage anomalies (TWSA) only since April 2002, with an 11-month gap in 2017–2018. This project trains models that predict monthly TWSA from land-surface and climate drivers. The models then reconstruct storage on a 0.5° grid back to 1948, and the code compares a linear baseline, a random forest, an LSTM and a Transformer encoder on a held-out period.
 
 It is a compact Python version of the approach in my Journal of Geodesy paper ([doi:10.1007/s00190-026-02098-x](https://doi.org/10.1007/s00190-026-02098-x)). The paper reconstructs global gridded TWSA for 1980–2024. This repository applies the same idea to one basin, so the whole pipeline runs on a laptop in about a minute.
@@ -69,6 +71,15 @@ Outputs:
 - the two figures
 - `results/twsa_reconstruction_godavari.nc`: the 1948–2024 ensemble reconstruction
 
+## Tests
+
+```bash
+pip install numpy pandas xarray pytest
+pytest -q
+```
+
+The tests check the evaluation metrics against hand-computed values, confirm that missing GRACE months are skipped rather than turning a score into NaN, and check that the sequence windows and lagged tables never use drivers from after the target month. GitHub Actions runs them on every push.
+
 ## Layout
 
 ```
@@ -77,6 +88,7 @@ src/twsml/features.py   per-cell lagged tables and 12-month sequence windows
 src/twsml/models.py     LSTM and Transformer regressors, training loop with early stopping
 src/twsml/metrics.py    NSE, RMSE, Pearson r, per-cell metrics
 scripts/run_experiment.py  end-to-end training, evaluation and figures
+tests/                  unit tests for metrics and feature construction
 ```
 
 ## Related
