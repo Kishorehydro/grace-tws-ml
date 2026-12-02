@@ -80,6 +80,18 @@ pytest -q
 
 The tests check the evaluation metrics against hand-computed values, confirm that missing GRACE months are skipped rather than turning a score into NaN, and check that the sequence windows and lagged tables never use drivers from after the target month. GitHub Actions runs them on every push.
 
+## Anomalies and trends
+
+`twsml.anomaly` holds the steps used before any analysis of the GRACE record:
+
+```python
+from twsml.anomaly import basin_mean, to_monthly, deseasonalize, linear_trend
+
+basin = to_monthly(basin_mean(tws))      # cos(lat)-weighted, gaps become NaN
+anom = deseasonalize(basin)              # remove the mean seasonal cycle
+trend = linear_trend(to_monthly(tws))    # cm/yr per grid cell, NaN if < 24 valid months
+```
+
 ## Layout
 
 ```
@@ -87,6 +99,7 @@ src/twsml/data.py       load and align GRACE, GLDAS, ERA5 on a monthly 0.5° gri
 src/twsml/features.py   per-cell lagged tables and 12-month sequence windows
 src/twsml/models.py     LSTM and Transformer regressors, training loop with early stopping
 src/twsml/metrics.py    NSE, RMSE, Pearson r, per-cell metrics
+src/twsml/anomaly.py    area-weighted basin mean, monthly calendar, deseasonalised anomalies, trends (cm/yr)
 scripts/run_experiment.py  end-to-end training, evaluation and figures
 tests/                  unit tests for metrics and feature construction
 ```
