@@ -37,15 +37,19 @@ There are 106 grid cells inside the basin. `scripts/download_data.py` fetches th
 
 ## Results (test period, 2017–2024)
 
-Every model was refitted with 10 random seeds (`scripts/run_seeds.py`). The table gives the mean over seeds; ridge regression has no randomness, so its spread is zero. Per-seed numbers are in `results/seed_runs.csv`.
+Every model was refitted with 10 random seeds (`scripts/run_seeds.py`). The table gives the mean over seeds; the baselines and ridge regression have no randomness, so their spread is zero. Per-seed numbers are in `results/seed_runs.csv`.
 
 | Model | Basin NSE, mean ± sd (range) | Basin RMSE (cm) | Basin r | Median cell NSE | Cells with NSE > 0.5 | Seeds ranked first |
 |---|---|---|---|---|---|---|
+| Climatology (baseline) | 0.45 | 11.9 | 0.89 | 0.53 | 51% | 0 |
 | Ridge (baseline) | 0.68 ± 0.00 | 9.1 | 0.94 | 0.56 | 52% | 2 |
 | Random forest | 0.61 ± 0.00 | 10.0 | 0.93 | 0.51 | 51% | 0 |
 | LSTM | 0.66 ± 0.02 (0.61–0.69) | 9.3 | 0.95 | 0.56 | 55% | 1 |
 | Transformer | **0.72 ± 0.04** (0.66–0.77) | **8.5** | **0.96** | **0.61** | 59% | **7** |
 | Ensemble | 0.67 ± 0.02 (0.65–0.69) | 9.2 | 0.95 | 0.58 | 55% | 0 |
+| *Persistence (reference)* | *0.70* | *8.7* | *0.85* | *0.62* | *100%* | – |
+
+**Baselines.** Climatology predicts each cell's mean seasonal cycle from the training years. Persistence predicts last month's GRACE value; it needs an observation one month earlier, so it is scored only on test months that follow an observed month and is left out of the ranking. It cannot fill gaps or reconstruct pre-2002 storage, which is the purpose of the other models.
 
 ![Basin NSE for each seed](results/figures/seed_spread.png)
 
@@ -54,6 +58,8 @@ The basin time series, the NSE maps and the NetCDF reconstruction come from a si
 ![Per-cell NSE on the test period](results/figures/nse_maps.png)
 
 **What the numbers show**
+- Every learned model beats climatology by a wide margin (basin NSE 0.61–0.72 against 0.45), so the drivers carry information beyond the average monsoon cycle.
+- One-month persistence (0.70) scores about as well as the best models on basin NSE but has lower correlation (r 0.85 against 0.93–0.96 for the learned models), because it lags every turning point by a month. Storage is strongly autocorrelated, so beating persistence is the harder test; only the Transformer does so on average, and not on every seed.
 - The Transformer has the best mean skill and ranks first on 7 of 10 seeds. Its spread is also the largest: basin NSE runs from 0.66 to 0.77 depending on the seed, so a single run can put it above or below ridge regression.
 - The LSTM does not beat the ridge baseline on average (0.66 against 0.68 basin NSE). An earlier single-run version of this table showed LSTM 0.71 and Transformer 0.74; those were favourable seeds.
 - All models capture the timing of the monsoon cycle (r ≈ 0.95). They underestimate the larger seasonal amplitudes that GRACE-FO records after 2019, which lowers NSE more than r.
@@ -67,6 +73,15 @@ The basin time series, the NSE maps and the NetCDF reconstruction come from a si
 
 ## Run it
 
+Tested with Python 3.11 (the CI version). With conda:
+
+```bash
+conda env create -f environment.yml && conda activate grace-tws-ml
+python scripts/reproduce.py          # downloads data (~18 MB), reruns everything; ~15–20 min on a laptop CPU
+```
+
+Or step by step with pip:
+
 ```bash
 pip install -r requirements.txt
 python scripts/download_data.py data
@@ -77,7 +92,8 @@ pytest -q                                                             # unit tes
 
 Outputs:
 - `results/test_metrics.csv`
-- the two figures
+- `results/seed_runs.csv`, `results/seed_summary.csv`
+- the three figures
 - `results/twsa_reconstruction_godavari.nc`: the 1948–2024 ensemble reconstruction
 
 ## Layout
@@ -89,6 +105,7 @@ src/twsml/models.py     LSTM and Transformer regressors, training loop with earl
 src/twsml/metrics.py    NSE, RMSE, Pearson r, per-cell metrics
 scripts/run_experiment.py  end-to-end training, evaluation and figures for one seed
 scripts/run_seeds.py       repeats the comparison over several seeds and summarises the spread
+scripts/reproduce.py       one command: download data, run seed 0, run 10 seeds
 tests/                     unit tests for metrics, features (no look-ahead) and seeded training
 ```
 

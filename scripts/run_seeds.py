@@ -21,7 +21,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from run_experiment import evaluate, fit_models, prepare  # noqa: E402
+from run_experiment import REFERENCE_ONLY, evaluate, fit_models, prepare  # noqa: E402
 from twsml.data import build_dataset  # noqa: E402
 
 METRICS = ["basin_NSE", "basin_RMSE_cm", "basin_r", "median_cell_NSE", "cells_NSE_gt_0.5_pct"]
@@ -38,16 +38,25 @@ def main(data_root: Path, out: Path, n_seeds: int):
         table, _ = evaluate(prep, fit_models(prep, seed, verbose=False))
         table.insert(0, "seed", seed)
         runs.append(table)
-        best = table.loc[table.basin_NSE.idxmax(), "model"]
+        cand = table[~table.model.isin(REFERENCE_ONLY)]
+        best = cand.loc[cand.basin_NSE.idxmax(), "model"]
         print(f"seed {seed}: best basin NSE = {best} ({time.time() - t0:.0f} s)")
     runs = pd.concat(runs, ignore_index=True)
     runs.to_csv(out / "seed_runs.csv", index=False)
+    summarise(runs, out, n_seeds)
 
+
+def summarise(runs: pd.DataFrame, out: Path, n_seeds: int):
+    """Mean, sd and range per model, how often each ranks first, and the seed-spread figure.
+
+    Reference-only models (persistence) are summarised but excluded from the ranking.
+    """
     order = list(dict.fromkeys(runs.model))
     g = runs.groupby("model", sort=False)[METRICS]
     summary = pd.concat({"mean": g.mean(), "sd": g.std(ddof=1), "min": g.min(), "max": g.max()}, axis=1)
     summary.columns = [f"{m}_{s}" for s, m in summary.columns]
-    winners = runs.loc[runs.groupby("seed").basin_NSE.idxmax(), "model"].value_counts()
+    ranked = runs[~runs.model.isin(REFERENCE_ONLY)]
+    winners = ranked.loc[ranked.groupby("seed").basin_NSE.idxmax(), "model"].value_counts()
     summary["seeds_ranked_first_basin_NSE"] = winners.reindex(summary.index).fillna(0).astype(int)
     summary = summary.loc[order].round(3)
     summary.to_csv(out / "seed_summary.csv")

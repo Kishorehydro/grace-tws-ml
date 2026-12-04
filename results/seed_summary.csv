@@ -1,4 +1,6 @@
 model,basin_NSE_mean,basin_RMSE_cm_mean,basin_r_mean,median_cell_NSE_mean,cells_NSE_gt_0.5_pct_mean,basin_NSE_sd,basin_RMSE_cm_sd,basin_r_sd,median_cell_NSE_sd,cells_NSE_gt_0.5_pct_sd,basin_NSE_min,basin_RMSE_cm_min,basin_r_min,median_cell_NSE_min,cells_NSE_gt_0.5_pct_min,basin_NSE_max,basin_RMSE_cm_max,basin_r_max,median_cell_NSE_max,cells_NSE_gt_0.5_pct_max,seeds_ranked_first_basin_NSE
+Climatology (baseline),0.446,11.91,0.894,0.532,50.9,0.0,0.0,0.0,0.0,0.0,0.446,11.91,0.894,0.532,50.9,0.446,11.91,0.894,0.532,50.9,0
+Persistence (reference),0.703,8.7,0.852,0.621,100.0,0.0,0.0,0.0,0.0,0.0,0.703,8.7,0.852,0.621,100.0,0.703,8.7,0.852,0.621,100.0,0
 Ridge (baseline),0.678,9.08,0.941,0.56,51.9,0.0,0.0,0.0,0.0,0.0,0.678,9.08,0.941,0.56,51.9,0.678,9.08,0.941,0.56,51.9,2
 Random forest,0.609,10.0,0.931,0.513,50.72,0.001,0.009,0.0,0.003,0.379,0.608,9.99,0.93,0.508,50.0,0.61,10.02,0.931,0.518,50.9,0
 LSTM,0.659,9.332,0.95,0.563,54.53,0.024,0.321,0.003,0.037,3.077,0.614,8.92,0.946,0.501,50.0,0.689,9.94,0.954,0.613,60.4,1

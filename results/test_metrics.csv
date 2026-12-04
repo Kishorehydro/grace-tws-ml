@@ -1,4 +1,6 @@
 model,basin_NSE,basin_RMSE_cm,basin_r,median_cell_NSE,cells_NSE_gt_0.5_pct
+Climatology (baseline),0.446,11.91,0.894,0.532,50.9
+Persistence (reference),0.703,8.7,0.852,0.621,100.0
 Ridge (baseline),0.678,9.08,0.941,0.56,51.9
 Random forest,0.609,10.0,0.931,0.511,50.0
 LSTM,0.679,9.06,0.954,0.608,56.6

@@ -33,6 +33,26 @@ def month_idx(times, start, end):
 
 
 ENSEMBLE = "Ensemble (RF+LSTM+Transformer)"
+CLIMATOLOGY = "Climatology (baseline)"
+PERSISTENCE = "Persistence (reference)"
+REFERENCE_ONLY = {PERSISTENCE}   # uses GRACE itself, so it cannot reconstruct missing or pre-2002 months
+
+
+def baselines(prep):
+    """Two models with no learned parameters, to show how much the drivers add.
+
+    Climatology: each cell's mean seasonal cycle over the training months. A model that
+    cannot beat it has learned nothing beyond the average monsoon.
+    Persistence: last month's GRACE value. It needs an observation one month earlier, so it is
+    only a reference for the test period, not a reconstruction method.
+    """
+    times, y, idx = prep["times"], prep["y"], prep["idx"]
+    month = pd.DatetimeIndex(times).month.values
+    train = idx["train"]
+    clim = np.stack([np.nanmean(y[train][month[train] == m], 0) for m in range(1, 13)])
+    persist = np.full_like(y, np.nan)
+    persist[1:] = y[:-1]
+    return {CLIMATOLOGY: clim[month - 1], PERSISTENCE: persist}
 
 
 def prepare(ds):
@@ -53,7 +73,7 @@ def fit_models(prep, seed=0, verbose=True):
     """Fit all models with one random seed. Returns {model name: (T, C) prediction}."""
     times, y, idx, xs, ys = prep["times"], prep["y"], prep["idx"], prep["xs"], prep["ys"]
     y_mu, y_sd = prep["y_mu"], prep["y_sd"]
-    preds = {}
+    preds = baselines(prep)
 
     # Tabular models on lagged drivers
     tab_all = F.lagged_table(xs, np.arange(len(times))).reshape(len(times), y.shape[1], -1)
@@ -136,7 +156,7 @@ def main(data_root: Path, out: Path, seed: int = 0):
 
     # Figure 2: per-cell NSE maps on the test period
     mask = ds["mask"].values
-    names = list(preds)
+    names = [n for n in preds if n not in REFERENCE_ONLY]
     fig, axes = plt.subplots(1, len(names), figsize=(3.2 * len(names), 2.6), constrained_layout=True)
     for a, name in zip(axes, names):
         grid = np.full(mask.shape, np.nan)

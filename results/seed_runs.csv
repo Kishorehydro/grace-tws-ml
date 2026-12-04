@@ -1,49 +1,69 @@
 seed,model,basin_NSE,basin_RMSE_cm,basin_r,median_cell_NSE,cells_NSE_gt_0.5_pct
+0,Climatology (baseline),0.446,11.91,0.894,0.532,50.9
+0,Persistence (reference),0.703,8.7,0.852,0.621,100.0
 0,Ridge (baseline),0.678,9.08,0.941,0.56,51.9
 0,Random forest,0.609,10.0,0.931,0.511,50.0
 0,LSTM,0.679,9.06,0.954,0.608,56.6
 0,Transformer,0.655,9.4,0.953,0.572,55.7
 0,Ensemble (RF+LSTM+Transformer),0.654,9.41,0.95,0.582,54.7
+1,Climatology (baseline),0.446,11.91,0.894,0.532,50.9
+1,Persistence (reference),0.703,8.7,0.852,0.621,100.0
 1,Ridge (baseline),0.678,9.08,0.941,0.56,51.9
 1,Random forest,0.61,9.99,0.931,0.518,50.9
 1,LSTM,0.689,8.92,0.952,0.602,60.4
 1,Transformer,0.697,8.8,0.959,0.594,55.7
 1,Ensemble (RF+LSTM+Transformer),0.672,9.15,0.951,0.585,54.7
+2,Climatology (baseline),0.446,11.91,0.894,0.532,50.9
+2,Persistence (reference),0.703,8.7,0.852,0.621,100.0
 2,Ridge (baseline),0.678,9.08,0.941,0.56,51.9
 2,Random forest,0.61,9.99,0.931,0.512,50.9
 2,LSTM,0.614,9.94,0.946,0.501,50.0
 2,Transformer,0.695,8.83,0.959,0.551,54.7
 2,Ensemble (RF+LSTM+Transformer),0.646,9.51,0.948,0.524,50.9
+3,Climatology (baseline),0.446,11.91,0.894,0.532,50.9
+3,Persistence (reference),0.703,8.7,0.852,0.621,100.0
 3,Ridge (baseline),0.678,9.08,0.941,0.56,51.9
 3,Random forest,0.609,10.0,0.931,0.513,50.9
 3,LSTM,0.658,9.36,0.947,0.549,54.7
 3,Transformer,0.675,9.12,0.941,0.531,51.9
 3,Ensemble (RF+LSTM+Transformer),0.653,9.42,0.943,0.534,51.9
+4,Climatology (baseline),0.446,11.91,0.894,0.532,50.9
+4,Persistence (reference),0.703,8.7,0.852,0.621,100.0
 4,Ridge (baseline),0.678,9.08,0.941,0.56,51.9
 4,Random forest,0.61,9.99,0.931,0.511,50.9
 4,LSTM,0.647,9.51,0.95,0.565,53.8
 4,Transformer,0.773,7.62,0.962,0.699,68.9
 4,Ensemble (RF+LSTM+Transformer),0.686,8.96,0.951,0.625,56.6
+5,Climatology (baseline),0.446,11.91,0.894,0.532,50.9
+5,Persistence (reference),0.703,8.7,0.852,0.621,100.0
 5,Ridge (baseline),0.678,9.08,0.941,0.56,51.9
 5,Random forest,0.609,10.0,0.931,0.512,50.9
 5,LSTM,0.669,9.21,0.953,0.573,54.7
 5,Transformer,0.668,9.21,0.956,0.537,52.8
 5,Ensemble (RF+LSTM+Transformer),0.654,9.4,0.95,0.556,52.8
+6,Climatology (baseline),0.446,11.91,0.894,0.532,50.9
+6,Persistence (reference),0.703,8.7,0.852,0.621,100.0
 6,Ridge (baseline),0.678,9.08,0.941,0.56,51.9
 6,Random forest,0.609,10.0,0.93,0.514,50.9
 6,LSTM,0.651,9.45,0.954,0.551,54.7
 6,Transformer,0.769,7.68,0.964,0.665,71.7
 6,Ensemble (RF+LSTM+Transformer),0.686,8.96,0.953,0.591,57.5
+7,Climatology (baseline),0.446,11.91,0.894,0.532,50.9
+7,Persistence (reference),0.703,8.7,0.852,0.621,100.0
 7,Ridge (baseline),0.678,9.08,0.941,0.56,51.9
 7,Random forest,0.609,10.0,0.931,0.514,50.9
 7,LSTM,0.638,9.62,0.946,0.522,50.0
 7,Transformer,0.738,8.19,0.956,0.653,62.3
 7,Ensemble (RF+LSTM+Transformer),0.669,9.2,0.948,0.576,53.8
+8,Climatology (baseline),0.446,11.91,0.894,0.532,50.9
+8,Persistence (reference),0.703,8.7,0.852,0.621,100.0
 8,Ridge (baseline),0.678,9.08,0.941,0.56,51.9
 8,Random forest,0.608,10.02,0.93,0.508,50.0
 8,LSTM,0.689,8.92,0.95,0.613,56.6
 8,Transformer,0.729,8.32,0.958,0.618,56.6
 8,Ensemble (RF+LSTM+Transformer),0.682,9.01,0.95,0.608,55.7
+9,Climatology (baseline),0.446,11.91,0.894,0.532,50.9
+9,Persistence (reference),0.703,8.7,0.852,0.621,100.0
 9,Ridge (baseline),0.678,9.08,0.941,0.56,51.9
 9,Random forest,0.608,10.01,0.93,0.514,50.9
 9,LSTM,0.66,9.33,0.949,0.542,53.8

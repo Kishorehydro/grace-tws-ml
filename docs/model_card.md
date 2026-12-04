@@ -36,11 +36,15 @@ Test-period results, mean over 10 random seeds:
 
 | Model | Basin NSE, mean ± sd (range) | Basin RMSE (cm) | Basin r | Median cell NSE | Cells with NSE > 0.5 | Seeds ranked first |
 |---|---|---|---|---|---|---|
+| Climatology (baseline) | 0.45 | 11.9 | 0.89 | 0.53 | 51% | 0 |
 | Ridge (baseline) | 0.68 ± 0.00 | 9.1 | 0.94 | 0.56 | 52% | 2 |
 | Random forest | 0.61 ± 0.00 | 10.0 | 0.93 | 0.51 | 51% | 0 |
 | LSTM | 0.66 ± 0.02 (0.61–0.69) | 9.3 | 0.95 | 0.56 | 55% | 1 |
 | Transformer | **0.72 ± 0.04** (0.66–0.77) | **8.5** | **0.96** | **0.61** | 59% | **7** |
 | Ensemble | 0.67 ± 0.02 (0.65–0.69) | 9.2 | 0.95 | 0.58 | 55% | 0 |
+| *Persistence (reference)* | *0.70* | *8.7* | *0.85* | *0.62* | *100%* | – |
+
+Persistence uses last month's GRACE value. It cannot fill gaps or reconstruct pre-2002 months, so it is a yardstick for how much the month-to-month memory of storage explains, not a competing method.
 
 The test period is mostly GRACE-FO, so it also checks whether models trained on GRACE transfer across the 2017–2018 mission gap.
 

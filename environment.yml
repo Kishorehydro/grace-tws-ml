@@ -1,0 +1,17 @@
+# Python 3.11 is the version tested in CI (GitHub Actions, Linux).
+# conda env create -f environment.yml && conda activate grace-tws-ml
+name: grace-tws-ml
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy>=1.26
+  - pandas>=2.1
+  - xarray>=2024.1
+  - netcdf4>=1.6
+  - scikit-learn>=1.4
+  - matplotlib>=3.8
+  - pytest
+  - pip
+  - pip:
+      - torch>=2.2
