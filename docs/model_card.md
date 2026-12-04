@@ -32,15 +32,15 @@ Split by time, with no shuffling:
 | Validation (early stopping) | 2015 to 2016 | 17 |
 | Test | 2017 to 2024 | 82 |
 
-Test-period results:
+Test-period results, mean over 10 random seeds:
 
-| Model | Basin NSE | Basin RMSE (cm) | Basin r | Median cell NSE | Cells with NSE > 0.5 |
-|---|---|---|---|---|---|
-| Ridge | 0.68 | 9.1 | 0.94 | 0.56 | 52% |
-| Random forest | 0.61 | 10.0 | 0.93 | 0.51 | 50% |
-| LSTM | 0.71 | 8.6 | 0.96 | 0.60 | 60% |
-| Transformer | 0.74 | 8.2 | 0.96 | 0.65 | 58% |
-| Ensemble | 0.70 | 8.8 | 0.95 | 0.61 | 58% |
+| Model | Basin NSE, mean ± sd (range) | Basin RMSE (cm) | Basin r | Median cell NSE | Cells with NSE > 0.5 | Seeds ranked first |
+|---|---|---|---|---|---|---|
+| Ridge (baseline) | 0.68 ± 0.00 | 9.1 | 0.94 | 0.56 | 52% | 2 |
+| Random forest | 0.61 ± 0.00 | 10.0 | 0.93 | 0.51 | 51% | 0 |
+| LSTM | 0.66 ± 0.02 (0.61–0.69) | 9.3 | 0.95 | 0.56 | 55% | 1 |
+| Transformer | **0.72 ± 0.04** (0.66–0.77) | **8.5** | **0.96** | **0.61** | 59% | **7** |
+| Ensemble | 0.67 ± 0.02 (0.65–0.69) | 9.2 | 0.95 | 0.58 | 55% | 0 |
 
 The test period is mostly GRACE-FO, so it also checks whether models trained on GRACE transfer across the 2017–2018 mission gap.
 
@@ -58,6 +58,6 @@ The test period is mostly GRACE-FO, so it also checks whether models trained on 
 
 ## Known limitations
 
-- One basin and about 13 years of training data. Model ranking may change with other random seeds; a multi-seed comparison has not been run yet.
+- One basin and about 13 years of training data. Across 10 seeds the Transformer's basin NSE ranges from 0.66 to 0.77, and the LSTM does not beat ridge regression on average.
 - All models underestimate the larger seasonal amplitudes after 2019. This lowers NSE more than r.
 - The ensemble is a plain mean; no weighting or uncertainty estimate is provided.

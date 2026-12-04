@@ -1,6 +1,6 @@
 model,basin_NSE,basin_RMSE_cm,basin_r,median_cell_NSE,cells_NSE_gt_0.5_pct
-Ridge (baseline),0.6779999732971191,9.08,0.941,0.56,51.9
+Ridge (baseline),0.678,9.08,0.941,0.56,51.9
 Random forest,0.609,10.0,0.931,0.511,50.0
-LSTM,0.7139999866485596,8.56,0.956,0.595,60.4
-Transformer,0.7369999885559082,8.2,0.958,0.654,57.5
-Ensemble (RF+LSTM+Transformer),0.695,8.84,0.952,0.613,57.5
+LSTM,0.679,9.06,0.954,0.608,56.6
+Transformer,0.655,9.4,0.953,0.572,55.7
+Ensemble (RF+LSTM+Transformer),0.654,9.41,0.95,0.582,54.7

@@ -48,8 +48,18 @@ class TemporalTransformer(nn.Module):
         return self.head(h[:, -1]).squeeze(-1)
 
 
+def set_seed(seed: int) -> None:
+    """Seed NumPy and PyTorch. Call it before building a model so weight initialisation is fixed too."""
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+
 def train(model, x_tr, y_tr, x_va, y_va, epochs=60, lr=1e-3, batch=512, patience=8, seed=0):
-    """Mini-batch Adam with early stopping on validation MSE. Returns the best model."""
+    """Mini-batch Adam with early stopping on validation MSE. Returns the best model.
+
+    `seed` fixes the mini-batch order. Weight initialisation happens when the model is built,
+    so call `set_seed` before constructing it.
+    """
     torch.manual_seed(seed)
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     loss_fn = nn.MSELoss()

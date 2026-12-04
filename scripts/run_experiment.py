@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from twsml import features as F  # noqa: E402
 from twsml import metrics as M  # noqa: E402
 from twsml.data import build_dataset  # noqa: E402
-from twsml.models import LSTMRegressor, TemporalTransformer, predict, train  # noqa: E402
+from twsml.models import LSTMRegressor, TemporalTransformer, predict, set_seed, train  # noqa: E402
 
 LOOKBACK = 12
 SPLITS = {"train": ("2002-04", "2014-12"), "val": ("2015-01", "2016-12"), "test": ("2017-01", "2024-12")}
@@ -32,23 +32,28 @@ def month_idx(times, start, end):
     return np.where((t >= start) & (t <= pd.Timestamp(end) + pd.offsets.MonthEnd(0)))[0]
 
 
-def main(data_root: Path, out: Path):
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "figures").mkdir(exist_ok=True)
-    ds = build_dataset(data_root)
+ENSEMBLE = "Ensemble (RF+LSTM+Transformer)"
+
+
+def prepare(ds):
+    """Driver cube, target, split indices and standardised arrays shared by all models."""
     times = ds.time.values
     x = F.driver_cube(ds)                       # (T, C, F)
     y = F.target_matrix(ds)                     # (T, C)
     has_y = np.isfinite(y).all(1)
     idx = {k: np.intersect1d(month_idx(times, *v), np.where(has_y)[0]) for k, v in SPLITS.items()}
-    print({k: len(v) for k, v in idx.items()}, "cells:", y.shape[1])
-
     scaler = F.Scaler().fit(x[idx["train"]])
     xs = np.nan_to_num(scaler.transform(x))
     y_mu, y_sd = np.nanmean(y[idx["train"]]), np.nanstd(y[idx["train"]])
     ys = (y - y_mu) / y_sd
+    return dict(times=times, y=y, idx=idx, xs=xs, ys=ys, y_mu=y_mu, y_sd=y_sd)
 
-    preds = {}  # model -> (T, C) prediction over the whole record
+
+def fit_models(prep, seed=0, verbose=True):
+    """Fit all models with one random seed. Returns {model name: (T, C) prediction}."""
+    times, y, idx, xs, ys = prep["times"], prep["y"], prep["idx"], prep["xs"], prep["ys"]
+    y_mu, y_sd = prep["y_mu"], prep["y_sd"]
+    preds = {}
 
     # Tabular models on lagged drivers
     tab_all = F.lagged_table(xs, np.arange(len(times))).reshape(len(times), y.shape[1], -1)
@@ -57,33 +62,35 @@ def main(data_root: Path, out: Path):
     y_tab = ys[tr].ravel()
     for name, model in {
         "Ridge (baseline)": Ridge(alpha=1.0),
-        "Random forest": RandomForestRegressor(n_estimators=300, min_samples_leaf=5, n_jobs=-1, random_state=0),
+        "Random forest": RandomForestRegressor(n_estimators=300, min_samples_leaf=5, n_jobs=-1, random_state=seed),
     }.items():
         model.fit(x_tab, y_tab)
         p = model.predict(tab_all.reshape(-1, tab_all.shape[-1])).reshape(len(times), -1)
         preds[name] = p * y_sd + y_mu
-        print("fitted", name)
+        if verbose:
+            print("fitted", name)
 
     # Sequence models
     xtr, ytr, _ = F.windows(xs, ys, idx["train"], LOOKBACK)
     xva, yva, _ = F.windows(xs, ys, idx["val"], LOOKBACK)
     all_t = np.arange(LOOKBACK - 1, len(times))
-    xall, _, kall = F.windows(xs, np.zeros_like(ys), all_t, LOOKBACK)
-    for name, model in {
-        "LSTM": LSTMRegressor(xs.shape[-1]),
-        "Transformer": TemporalTransformer(xs.shape[-1]),
-    }.items():
-        model = train(model, xtr, ytr, xva, yva)
+    xall, _, _ = F.windows(xs, np.zeros_like(ys), all_t, LOOKBACK)
+    for name, build in {"LSTM": LSTMRegressor, "Transformer": TemporalTransformer}.items():
+        set_seed(seed)                          # fixes weight initialisation
+        model = train(build(xs.shape[-1]), xtr, ytr, xva, yva, seed=seed)
         p = np.full((len(times), y.shape[1]), np.nan, dtype="float32")
         p[all_t] = predict(model, xall).reshape(len(all_t), -1)
         preds[name] = p * y_sd + y_mu
-        print("fitted", name)
+        if verbose:
+            print("fitted", name)
 
-    preds["Ensemble (RF+LSTM+Transformer)"] = np.nanmean(
-        np.stack([preds["Random forest"], preds["LSTM"], preds["Transformer"]]), 0)
+    preds[ENSEMBLE] = np.nanmean(np.stack([preds["Random forest"], preds["LSTM"], preds["Transformer"]]), 0)
+    return preds
 
-    # Evaluation on the held-out test period
-    te = idx["test"]
+
+def evaluate(prep, preds):
+    """Test-period metrics per model. Returns (table, {model: per-cell NSE})."""
+    y, te = prep["y"], prep["idx"]["test"]
     rows, cell_nse = [], {}
     for name, p in preds.items():
         obs_b, sim_b = y[te].mean(1), p[te].mean(1)
@@ -97,14 +104,26 @@ def main(data_root: Path, out: Path):
             "median_cell_NSE": round(float(np.median(cn)), 3),
             "cells_NSE_gt_0.5_pct": round(100 * float(np.mean(cn > 0.5)), 1),
         })
-    table = pd.DataFrame(rows)
+    return pd.DataFrame(rows), cell_nse
+
+
+def main(data_root: Path, out: Path, seed: int = 0):
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "figures").mkdir(exist_ok=True)
+    ds = build_dataset(data_root)
+    prep = prepare(ds)
+    times, y, idx = prep["times"], prep["y"], prep["idx"]
+    print({k: len(v) for k, v in idx.items()}, "cells:", y.shape[1])
+
+    preds = fit_models(prep, seed)
+    table, cell_nse = evaluate(prep, preds)
     table.to_csv(out / "test_metrics.csv", index=False)
     print(table.to_string(index=False))
 
     # Figure 1: basin-mean series
     t = pd.DatetimeIndex(times)
     fig, ax = plt.subplots(figsize=(11, 4))
-    ens = preds["Ensemble (RF+LSTM+Transformer)"].mean(1)
+    ens = preds[ENSEMBLE].mean(1)
     ax.plot(t, ens, lw=1, color="#2a6fdb", label="ML ensemble reconstruction")
     ax.plot(t, np.nanmean(y, 1), lw=1.2, color="k", label="GRACE/GRACE-FO (JPL mascon)")
     ax.axvspan(pd.Timestamp(SPLITS["test"][0]), t[-1], color="0.9", zorder=0, label="test period")
@@ -130,7 +149,7 @@ def main(data_root: Path, out: Path):
 
     # Save the reconstruction as NetCDF
     rec = np.full((len(times),) + mask.shape, np.nan, dtype="float32")
-    rec[:, mask] = preds["Ensemble (RF+LSTM+Transformer)"]
+    rec[:, mask] = preds[ENSEMBLE]
     xr.Dataset({"twsa_reconstructed": (("time", "lat", "lon"), rec)},
                coords={"time": times, "lat": ds.lat, "lon": ds.lon},
                attrs={"units": "cm", "method": "mean of RF, LSTM and Transformer"}
@@ -143,5 +162,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, required=True, help="folder with GRACE/, GLDAS/, Precipitation/")
     ap.add_argument("--out", type=Path, default=Path("results"))
+    ap.add_argument("--seed", type=int, default=0, help="random seed for RF, LSTM and Transformer")
     a = ap.parse_args()
-    main(a.data, a.out)
+    main(a.data, a.out, a.seed)

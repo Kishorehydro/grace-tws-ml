@@ -4,8 +4,8 @@ import numpy as np
 def nse(obs, sim):
     obs, sim = np.asarray(obs), np.asarray(sim)
     ok = np.isfinite(obs) & np.isfinite(sim)
-    o, s = obs[ok], sim[ok]
-    return 1 - np.sum((o - s) ** 2) / np.sum((o - o.mean()) ** 2)
+    o, s = obs[ok].astype("float64"), sim[ok].astype("float64")
+    return float(1 - np.sum((o - s) ** 2) / np.sum((o - o.mean()) ** 2))
 
 
 def rmse(obs, sim):

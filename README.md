@@ -1,5 +1,7 @@
 # Reconstructing GRACE water storage with machine learning (Godavari basin)
 
+[![tests](https://github.com/Kishorehydro/grace-tws-ml/actions/workflows/tests.yml/badge.svg)](https://github.com/Kishorehydro/grace-tws-ml/actions/workflows/tests.yml)
+
 The GRACE and GRACE-FO satellites have measured terrestrial water storage anomalies (TWSA) only since April 2002, with an 11-month gap in 2017–2018. This project trains models that predict monthly TWSA from land-surface and climate drivers. The models then reconstruct storage on a 0.5° grid back to 1948, and the code compares a linear baseline, a random forest, an LSTM and a Transformer encoder on a held-out period.
 
 It is a compact Python version of the approach in my Journal of Geodesy paper ([doi:10.1007/s00190-026-02098-x](https://doi.org/10.1007/s00190-026-02098-x)). The paper reconstructs global gridded TWSA for 1980–2024. This repository applies the same idea to one basin, so the whole pipeline runs on a laptop in about a minute.
@@ -35,25 +37,32 @@ There are 106 grid cells inside the basin. `scripts/download_data.py` fetches th
 
 ## Results (test period, 2017–2024)
 
-| Model | Basin NSE | Basin RMSE (cm) | Basin r | Median cell NSE | Cells with NSE > 0.5 |
-|---|---|---|---|---|---|
-| Ridge (baseline) | 0.68 | 9.1 | 0.94 | 0.56 | 52% |
-| Random forest | 0.61 | 10.0 | 0.93 | 0.51 | 50% |
-| LSTM | 0.71 | 8.6 | 0.96 | 0.60 | 60% |
-| Transformer | **0.74** | **8.2** | **0.96** | **0.65** | 58% |
-| Ensemble | 0.70 | 8.8 | 0.95 | 0.61 | 58% |
+Every model was refitted with 10 random seeds (`scripts/run_seeds.py`). The table gives the mean over seeds; ridge regression has no randomness, so its spread is zero. Per-seed numbers are in `results/seed_runs.csv`.
+
+| Model | Basin NSE, mean ± sd (range) | Basin RMSE (cm) | Basin r | Median cell NSE | Cells with NSE > 0.5 | Seeds ranked first |
+|---|---|---|---|---|---|---|
+| Ridge (baseline) | 0.68 ± 0.00 | 9.1 | 0.94 | 0.56 | 52% | 2 |
+| Random forest | 0.61 ± 0.00 | 10.0 | 0.93 | 0.51 | 51% | 0 |
+| LSTM | 0.66 ± 0.02 (0.61–0.69) | 9.3 | 0.95 | 0.56 | 55% | 1 |
+| Transformer | **0.72 ± 0.04** (0.66–0.77) | **8.5** | **0.96** | **0.61** | 59% | **7** |
+| Ensemble | 0.67 ± 0.02 (0.65–0.69) | 9.2 | 0.95 | 0.58 | 55% | 0 |
+
+![Basin NSE for each seed](results/figures/seed_spread.png)
+
+The basin time series, the NSE maps and the NetCDF reconstruction come from a single run with seed 0 (`results/test_metrics.csv`).
 
 ![Per-cell NSE on the test period](results/figures/nse_maps.png)
 
 **What the numbers show**
-- The sequence models beat the lagged-feature models. The Transformer scores best on basin-scale and median per-cell NSE.
+- The Transformer has the best mean skill and ranks first on 7 of 10 seeds. Its spread is also the largest: basin NSE runs from 0.66 to 0.77 depending on the seed, so a single run can put it above or below ridge regression.
+- The LSTM does not beat the ridge baseline on average (0.66 against 0.68 basin NSE). An earlier single-run version of this table showed LSTM 0.71 and Transformer 0.74; those were favourable seeds.
 - All models capture the timing of the monsoon cycle (r ≈ 0.95). They underestimate the larger seasonal amplitudes that GRACE-FO records after 2019, which lowers NSE more than r.
 - Skill is lowest in a band across the western and central basin. One possible cause is groundwater abstraction, which none of the inputs represent. I have not tested this.
 
 ## Limitations
 
 - **No human water use:** none of the inputs represent groundwater pumping or reservoir operation. Trends driven by abstraction cannot be reproduced.
-- **Short record:** one basin and about 13 years of training data. The ranking of models can change with other random seeds. A multi-seed comparison is the next step.
+- **Short record:** one basin and about 13 years of training data. The neural models vary by ±0.02–0.04 basin NSE between seeds, which is as large as the gap between them and the linear baseline.
 - **Unverified pre-2002 output:** the reconstruction before 2002 has no GRACE data to check against. It should be compared with independent reconstructions (e.g. Humphrey & Gudmundsson 2019) and with groundwater wells.
 
 ## Run it
@@ -61,7 +70,9 @@ There are 106 grid cells inside the basin. `scripts/download_data.py` fetches th
 ```bash
 pip install -r requirements.txt
 python scripts/download_data.py data
-python scripts/run_experiment.py --data data --out results
+python scripts/run_experiment.py --data data --out results           # one run, seed 0
+python scripts/run_seeds.py --data data --seeds 10 --out results      # about 1 minute per seed on a laptop CPU
+pytest -q                                                             # unit tests, no data needed
 ```
 
 Outputs:
@@ -76,7 +87,9 @@ src/twsml/data.py       load and align GRACE, GLDAS, ERA5 on a monthly 0.5° gri
 src/twsml/features.py   per-cell lagged tables and 12-month sequence windows
 src/twsml/models.py     LSTM and Transformer regressors, training loop with early stopping
 src/twsml/metrics.py    NSE, RMSE, Pearson r, per-cell metrics
-scripts/run_experiment.py  end-to-end training, evaluation and figures
+scripts/run_experiment.py  end-to-end training, evaluation and figures for one seed
+scripts/run_seeds.py       repeats the comparison over several seeds and summarises the spread
+tests/                     unit tests for metrics, features (no look-ahead) and seeded training
 ```
 
 ## Related
